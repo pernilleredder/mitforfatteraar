@@ -93,9 +93,9 @@ body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 "DM Sans",
 .scaler{transform-origin:top center;box-shadow:0 30px 60px -30px rgba(60,40,0,.5)}
 .confirm{display:none;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.confirm.on{display:flex}
 @media(max-width:860px){
- .app{grid-template-columns:minmax(0,1fr)}
+ .app{grid-template-columns:minmax(0,1fr);min-height:0}
  .panel{border-right:0;border-bottom:1px solid var(--line)}
- .stage{position:static;height:auto;padding:20px 12px}
+ .stage{position:static;height:auto;padding:20px 12px;overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
@@ -171,7 +171,11 @@ const fit=root=>{
 };
 const wrap=document.getElementById('boardWrap'),scaler=document.getElementById('scaler'),stage=document.getElementById('stage');
 const render=()=>{wrap.innerHTML=boardHTML(S,false);fit(wrap);scale()};
-const scale=()=>{const narrow=innerWidth<=860;const availW=stage.clientWidth-40;const availH=narrow?1e9:stage.clientHeight-64;const s=Math.min(availW/794,availH/1123,1);scaler.style.transform=`scale(${s})`;scaler.style.width='794px';scaler.style.height='1123px';scaler.style.marginBottom=(narrow?(1123*s-1123):0)+'px';scaler.style.marginLeft=scaler.style.marginRight=((794*s-794)/2)+'px'};
+const canZoom=typeof CSS!=='undefined'&&CSS.supports&&CSS.supports('zoom','0.5');
+const scale=()=>{const narrow=innerWidth<=860;const availW=stage.clientWidth-40;const availH=narrow?1e9:stage.clientHeight-64;const s=Math.min(availW/794,availH/1123,1);
+ scaler.style.width='794px';scaler.style.height='1123px';
+ if(canZoom){scaler.style.transform='none';scaler.style.zoom=s;scaler.style.margin='0'}
+ else{scaler.style.transform=`scale(${s})`;scaler.style.marginBottom=(1123*s-1123)+'px';scaler.style.marginLeft=scaler.style.marginRight=((794*s-794)/2)+'px'}};
 addEventListener('resize',scale);
 
 /* steps */

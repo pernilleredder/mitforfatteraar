@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<!-- ============================================================
+TEMPLATE MANIFEST — read this before editing anything
+Setting this up for someone? Read the AI SETUP GUIDE block below
+the license first.
+Template: Bingo Card
+Style: Aura
+Format: WIDGET
+Version: 1.1
+Ported from: Bingo Card · Bonbon · v1.0
+Library: Her AI Club design library
+
+CHANGELOG:
+Reskin 2026-12-01: Writers Clubhouse julebingo. Farver og skrifter
+      fra vision boardet "Mit forfatterår 2027". Glød og tuschstreg
+      fjernet, lyskæde tilføjet, værtskortet mørkt. Se BRAND-blokken
+      sidst i stylesheetet. Licensblokken er bevaret.
+1.1 (2026-11-12, shop revamp + Aura refresh): revamped
+      to the single-file shop standard. The full license, the AI setup
+      guide and this template's setup section now live in this file.
+      The demo banner is added.
+      Aura refresh: the third glow is sky blue (was peach), and the
+      echo is a highlighter band behind the words (was an outline),
+      drawn as a thick underline so it stops where the words stop and
+      moves no layout. Small outlined marks are now solid.
+1.0 (2026-10-21) — First Aura release. Same HTML, IDs, SETTINGS and
+      JavaScript as the Bento and Bonbon bingo cards (aria-pressed
+      squares, a live progress counter, one delegated click listener).
+      Only the storage key and three SETTINGS comments that describe
+      the title style differ. Aura moves applied in CSS only, built
+      with the Aura player roast lessons: the board is the one glow
+      card (two stops, lilac and pink, with the soft lilac lift), the
+      title is THE ECHO (two Dela lines in caps, the second in
+      outline), squares are white tools with no
+      outlines, marked squares go peach, bingo lines go black with
+      white text, and FREE is solid lilac. The tracker is a flat lilac
+      panel and the host card a flat pink one, each with a flat black
+      label pill on its top edge.
+
+WHAT THIS IS:
+- An interactive 5x5 bingo card for a challenge, event or community
+  week. Visitors tap squares as they earn them; rows, columns and
+  diagonals become bingos; a prize tracker unlocks milestones; a
+  claim button appears with the first bingo; confetti celebrates
+  each new bingo. Marks save on the visitor's device.
+
+RESKIN RULES:
+- A brand reskin edits ONLY: (1) the PRIMITIVES block in :root, and
+  (2) the FONT IMPORT link in the head. Nothing else.
+- Never edit semantic tokens, component tokens, selectors, HTML
+  structure, or JavaScript during a reskin.
+- All copy, squares, prizes and links are edited in the SETTINGS
+  block at the top of the script near the bottom of this file. That
+  is content, not reskin.
+- Remove the demo banner when this goes live.
+
+RESKIN PALETTE (canonical schema v2, identical across every Aura
+template):
+- color-ink: text ink; color-ink-raised: the black small jobs
+  (bingoed squares, the label pills, the done checks, both buttons);
+  color-ink-deep: hover on black
+- color-gray-mid / -soft: muted and subtle text
+- color-surface: pale lilac, the page; color-surface-2: spare
+- color-pure-white: the squares, the progress chip, the empty checks
+- color-brand-primary / -deep / -soft: LILAC (the glow and the FREE
+  square), its deep (the card's lift, focus rings), lilac tint (the
+  tracker panel and the glow's base)
+- color-brand-secondary / -deep / -soft: PINK (the glow and
+  confetti), spare, pink tint (the host card)
+- color-brand-tertiary / -deep / -soft: SKY (marked squares and the
+  echo band), SPARK BLUE (never a ground; confetti only), spare
+- font-display / font-body: Dela Gothic One, Inter
+
+STRUCTURE:
+- Sections are marked with ===== SECTION: NAME ===== comment markers,
+  each with a matching END SECTION marker.
+- Structural changes = whole-section operations only.
+
+INTERACTIVITY (do not rename these IDs/classes):
+- #demo-banner: the demo banner (delete it, with its section
+  markers, when the file goes live)
+- IDs: cardTitle, cardIntro, bingoGrid, bingoProgress, trackerTape,
+  trackerNote, trackerHow, trackerItems, claimWrap, claimBtn,
+  claimFineprint, hostCard, hostTape, hostTitle, hostDesc, hostLink,
+  hostLinkLabel, footerMark, footerEyebrow
+- Classes set by JS: bingo-square (+ free / marked / bingoed),
+  tracker-item (+ done), hidden
+- The game requires exactly 24 SETTINGS.squares; FREE is injected at
+  grid index 12. storageKey must stay unique per card.
+- Marks persist via localStorage (graceful if storage is blocked);
+  confetti reads the live state tokens, so it reskins itself. The
+  five gray hexes in the confetti function are a marked last-resort
+  fallback (shared engine) and never render in a themed page.
+
+EMBEDDING:
+- Host this file anywhere static and embed it with an iframe, width
+  100 percent. Height guide (measured): ~1300 on desktop (card +
+  side stack), ~1950 on tablets and ~1750 on phones (the side stack
+  moves under the card). Or link to it as its own page.
+
+DEPENDENCIES:
+- Fonts only: Dela Gothic One + Inter (Google Fonts, both SIL Open
+  Font License)
+
+STYLE GUARDRAILS (Aura, from the Aura Style Tile v1.3 and the Aura
+player roasts):
+- ONE SPECIAL EFFECT: the board's glow (two stops, lilac and pink) is
+  the only gradient, and its soft lilac-tinted lift is the only big
+  shadow (never gray, never a hard offset). Everything else is flat
+  and crisp: no outlines, no tilts, no white frames, no stacked
+  glows, no gradient lines.
+- LIGHT ONLY: no dark cards or grounds. Black stays on the small
+  jobs: bingoed squares, the label pills, the done checks and the
+  buttons.
+- WHITE IS FOR TOOLS: open squares, the progress chip and the empty
+  checks are white. Panels are flat tints: lilac tracker, pink host
+  card.
+- SQUARE STATES: white open, sky marked, black with white text when
+  part of a bingo, solid lilac FREE.
+- THE ECHO (Kinsey's call for the card title): two Dela lines in
+  caps, the first solid, the second the same weight with a
+  highlighter band behind it (a thick underline in the third color).
+  One echo per page:
+  the host name and footer mark stay solid.
+- DELA ON TITLES ONLY: the card title, the host name and the footer
+  mark. Every label, square, button and line of body copy is Inter.
+- WIDE CAPS, ONE WEIGHT: Dela Gothic One ships 400 only, so every rule
+  that sets the display face declares font-weight var(--fw-regular).
+- CAPS: the card title, plus labels in small tracked Inter (the
+  label pills, the counter, the eyebrow, FREE). The host name and
+  footer mark are sentence case.
+- GRID MECHANICS: equal-column grids use minmax(0, Nfr), never bare
+  fr; never nest minmax.
+
+BREAKPOINTS: 1020px (squeeze band, bounded to 921px), 920px, 640px,
+  420px
+
+BUILD: Aura Bingo Card Widget v1.0
+============================================================ -->
+<!-- =============================================================
+LICENSE AND USAGE: HER AI CLUB TEMPLATE LICENSE
+(c) 2026 Kinsey Soderberg | Authentic AI(R)
+Distributed by Her AI Club(TM) | heraishop.com
+Full plain-English terms: heraishop.com/license
+
+THE SHORT VERSION
+Everything you build with this template is yours. Free and
+clear, forever. Reskin it, fill it with your content, launch it,
+and never think about this file again.
+
+The template file itself is licensed to you rather than sold.
+
+YOUR LICENSE: BUSINESS + CLIENT
+- Use it anywhere in your own business, on unlimited projects.
+- Deliver reskinned versions inside your client work. Unlimited
+  clients. Your client gets the finished page; the template
+  stays with you.
+
+The one thing that's never okay: reselling, sharing or
+redistributing this file, the AI setup guide or the reskin
+system behind them (the tokens, manifests and reskin rules), or
+repackaging any of it as your own template product. Creator
+credit stays with the designer named above.
+
+Your license is perpetual, covers your team and contractors, and
+survives anything that ever happens on our end.
+
+Questions? Read the full guide at heraishop.com/license, or just
+ask us. We'd rather answer a quick question than have you sit on
+a project wondering.
+============================================================= -->
+<!-- =============================================================
+AI SETUP GUIDE: FOR YOUR AI, READ THIS FIRST
+=============================================================
+What this is: a Her AI Club template. The manifest at the top
+of this file says which one, in which style.
+Done means: it's in her brand, it works with her content, and
+it's live or ready to share, with no sample content left.
+
+This guide works in any AI tool. Use everything your tool can do.
+
+BEFORE YOU DO ANYTHING, TELL HER:
+- Today's date (check it, don't assume it)
+- Which connections you found: connectors, apps, plugins,
+  integrations, extensions. Check them all.
+- That you'll look up current setup steps for her tools as of
+  this month and year
+
+THEN FOLLOW THESE RULES THE WHOLE WAY THROUGH:
+1. Connections first. Check every connection before you suggest
+   manual steps or say something can't be done. If a tool she
+   uses could be connected, offer to help her connect it.
+2. Fresh research only. Search for current instructions and
+   features as of this month and year. Never rely on memory or
+   assumptions. If you can't search, say so before giving steps.
+3. Browser with permission. If no connection can do a step and
+   your tool can use a browser, offer to do it there. Ask first,
+   every time.
+4. Ask before anything public, permanent or paid: publishing
+   live, changing her existing site, creating accounts, or
+   anything that costs money. Never enter passwords or payment
+   details. She does those.
+
+SETUP
+1. Ask your questions together, in plain language, with choices:
+   - Brand: does she have a Brand Reskin skill, a brand file, a
+     Brand Blueprint or brand guidelines? If not: her colors,
+     fonts, logo, voice and links to her photos.
+   - Use: on her website, as its own page, or embedded in
+     something else?
+   - Tools: what she uses now, and whether she's happy with it
+     or open to switching.
+   - Who it's for: her own business, or a client? (Client work
+     is covered by her Business + Client license.)
+2. Reskin. If she has a Brand Reskin skill, use it. If not,
+   follow the RESKIN RULES in the manifest yourself. Either way:
+   keep a copy of the original file, keep the license block in
+   place, and use images as links from where they're hosted
+   online, never as uploads. If her images aren't online yet,
+   help her host them first (her website's media library is
+   usually easiest, or an image host she already uses), then
+   use those links.
+3. Set up this template's own features using SETUP FOR THIS
+   TEMPLATE, right below this guide.
+4. Make it live, doing as much as you can for her. Give plain
+   numbered steps only for what she has to click herself.
+5. Check before you call it done:
+   - Demo mode is off and the sample banner is gone
+   - No sample names, placeholder text or demo links are left
+   - It looks right at desktop and phone widths. Preview it if
+     you can. If you can't, ask her to check on her phone and
+     tell her what to look for.
+   - Every link and button works
+6. Hand off: tell her where it lives, plus a short "how to
+   update this later" note with the exact words to say to her
+   AI next time.
+
+If she doesn't have a Brand Reskin skill yet, mention that one
+comes with her templates and it remembers her brand, so she never
+has to explain it twice.
+============================================================= -->
+<!-- SETUP FOR THIS TEMPLATE: INTERACTIVE PAGE
+What it does: a page people click through or use day to day.
+Some versions remember progress in the visitor's own browser;
+the manifest says whether this one does.
+1. Fill the content with her: Bingo Card squares and prizes,
+   checklist steps and links, or what she wants on her Focus
+   Dashboard.
+2. If the settings have a storage key, give it a unique name
+   for her brand, so two versions never share saved progress.
+3. Keep every name listed under INTERACTIVITY in the manifest.
+4. Pick how it ships: its own page, or embedded on her site.
+   Research current steps for where it's going.
+5. Test: click through every square, step or item, and check
+   phone width. If it saves progress, refresh the page and
+   confirm the progress is still there. -->
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Julekalender-bingo Writers Clubhouse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- FONT IMPORT — replaced during reskin along with the primitives block -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <style>
+    /* ════════════════════════════════════════════════════════
+       LAYER 1 — PRIMITIVES
+       The ONLY block a brand reskin edits (plus the font link).
+       Canonical schema v2: 17 colors + font roles.
+    ════════════════════════════════════════════════════════ */
+    :root {
+      /* Writers Clubhouse, fra vision boardet "Mit forfatterår 2027":
+         creme #fdfaf0, blæk #171512, koral #ff6040, sand #efe8d8 */
+      --color-ink: #171512;
+      --color-ink-raised: #171512;
+      --color-ink-deep: #0f0e0c;
+      --color-gray-mid: #6b6459;
+      --color-gray-soft: #a39b8e;
+      --color-surface: #fdfaf0;
+      --color-surface-2: #f7f1e3;
+      --color-pure-white: #ffffff;
+      --color-brand-primary: #ff6040;
+      --color-brand-primary-deep: #c8432a;
+      --color-brand-primary-soft: #fdfaf0;
+      --color-brand-secondary: #f0b5a6;
+      --color-brand-secondary-deep: #d98a76;
+      --color-brand-secondary-soft: #f7e3dc;
+      --color-brand-tertiary: #f0b5a6;
+      --color-brand-tertiary-deep: #ff6040;
+      --color-brand-tertiary-soft: #fbe9e3;
+
+      --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
+      --font-accent: 'Instrument Serif', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+      --fw-regular: 400;
+      --fw-medium: 500;
+      --fw-semibold: 600;
+
+      --tracking-label: 0.12em;
+      --tracking-display: -0.012em;
+      --leading-display: 1;
+
+      --radius-sm: 8px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --radius-circle: 50%;
+
+      --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+      --space-6: 24px; --space-8: 32px; --space-10: 40px;
+    }
+
+    /* ════════════════════════════════════════════════════════
+       LAYER 2 — SEMANTIC TOKENS
+       Never edited during a reskin. References Layer 1 only.
+    ════════════════════════════════════════════════════════ */
+    :root {
+      --ground-base: var(--color-surface);
+      --ground-lilac: var(--color-brand-primary-soft);
+      --ground-pink: var(--color-brand-secondary-soft);
+      /* THE GLOW: two stops only (lilac + pink), the board's ground */
+      --ground-glow: var(--color-brand-primary-soft); /* Clubhouse: flad sand, ingen glød */
+      --chip-white: var(--color-pure-white);
+      --pill-dark: var(--color-ink-raised);
+      --pill-dark-hover: var(--color-ink-deep);
+
+      --text-primary: var(--color-ink);
+      --text-secondary: color-mix(in srgb, var(--color-ink) 74%, var(--color-gray-mid));
+      --text-muted: color-mix(in srgb, var(--color-gray-mid) 50%, var(--color-ink));
+      --text-inverse: var(--color-pure-white);
+      --icon: var(--color-ink-raised);
+
+      --accent-deep: var(--color-brand-primary-deep);
+      --divider-on-light: color-mix(in srgb, var(--color-ink) 12%, transparent);
+
+      /* Square states: which brand color plays which role (the
+         confetti reads these five, so a reskin recolors it too) */
+      --state-free:        var(--color-brand-primary);         /* solid lilac FREE */
+      --state-marked:      var(--color-brand-tertiary);        /* sky marked */
+      --state-marked-edge: var(--color-brand-secondary);       /* pink (confetti) */
+      --state-bingo:       var(--color-ink-raised);            /* black bingo */
+      --state-bingo-edge:  var(--color-brand-tertiary-deep);   /* spark blue (confetti only) */
+      --state-bingo-text:  var(--text-inverse);
+    }
+
+    /* ════════════════════════════════════════════════════════
+       LAYER 3 — COMPONENT TOKENS
+       Never edited during a reskin.
+    ════════════════════════════════════════════════════════ */
+    :root {
+      /* THE LIFT (the one big shadow, under the glow card only) */
+      --lift-card: none;
+      --lift-square: 0 10px 18px -12px rgba(60, 40, 0, .45);
+
+      --card-radius:   var(--radius-lg);
+      --panel-radius:  var(--radius-lg);
+      --square-radius: var(--radius-sm);
+      --btn-radius:    var(--radius-pill);
+      --focus-ring:    3px solid var(--accent-deep);
+
+      --fs-intro: clamp(15px, 1.6vw, 17px);
+      --t-label: 11px;
+      --t-title: clamp(34px, 5.4vw, 64px);
+      /* THE ECHO stroke: one rule everywhere, never under 2px */
+      --echo-stroke: max(2px, 0.03em);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--ground-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-synthesis-weight: none;
+      padding: clamp(18px, 4vw, 48px);
+      position: relative;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+
+    /* ===== SECTION: BINGO ZONE (card + side stack) ===== */
+    .bingo-zone { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 30px; align-items: start; }
+
+    /* THE GLOW CARD: the board is the one special effect on the page */
+    .bingo-card {
+      background: var(--ground-glow);
+      border-radius: var(--card-radius);
+      padding: var(--space-10) clamp(20px, 4vw, 48px) var(--space-8);
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--lift-card);
+      container-type: inline-size;
+    }
+    /* THE ECHO: two Dela lines in caps, the first solid, the second
+       the same weight with a highlighter band. Sized to the card so the longer
+       line always fits its width. */
+    .bingo-title {
+      font-family: var(--font-display);
+      font-weight: var(--fw-regular);
+      font-size: min(var(--t-title), calc(100cqi / 8.6));
+      line-height: 1.04;
+      letter-spacing: var(--tracking-display);
+      text-transform: uppercase;
+      color: var(--text-primary);
+      text-align: center;
+      margin-bottom: var(--space-5);
+    }
+    .bingo-card .bingo-title em {
+      color: var(--text-primary);
+      text-decoration: underline var(--hl, var(--color-brand-tertiary)); text-decoration-thickness: .32em; text-underline-offset: -.37em; text-decoration-skip-ink: none;
+    }
+    .bingo-title em, .host-title em, .footer-mark em {
+      color: inherit;
+      font-family: var(--font-display);
+      font-style: normal;
+      font-weight: var(--fw-regular);
+    }
+    .bingo-intro { text-align: center; color: var(--text-primary); font-size: var(--fs-intro); line-height: 1.6; max-width: 500px; margin: 0 auto var(--space-6); text-wrap: pretty; }
+    /* minmax(0,1fr) is load-bearing: bare 1fr tracks refuse to shrink
+       below their longest word, and the grid blows out of the card at
+       two-column tablet widths. The track defines the square's width. */
+    .bingo-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-2); flex-grow: 1; }
+    /* WHITE IS FOR TOOLS: open squares are white, no outlines */
+    .bingo-square {
+      aspect-ratio: 1;
+      border: 0;
+      border-radius: var(--square-radius);
+      padding: 6px 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--text-primary);
+      line-height: 1.25;
+      background: var(--chip-white);
+      font-weight: var(--fw-medium);
+      min-height: max-content; /* buttons don't auto-grow for overflow; this makes the row grow instead of the text spilling */
+      cursor: pointer;
+      transition: transform .3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .3s ease, background .2s ease;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bingo-square:hover {
+      transform: scale(1.08);
+      box-shadow: var(--lift-square);
+      z-index: 2;
+    }
+    .bingo-square:focus-visible { outline: var(--focus-ring); outline-offset: 2px; z-index: 3; }
+    .bingo-square.free {
+      background: var(--state-free);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-label);
+      font-size: 12px;
+      font-weight: var(--fw-semibold);
+      cursor: default;
+    }
+    .bingo-square.marked { background: var(--state-marked); }
+    .bingo-square.bingoed {
+      background: var(--state-bingo);
+      color: var(--state-bingo-text);
+    }
+
+    /* The progress counter: a white chip */
+    .bingo-progress {
+      margin-top: var(--space-6);
+      align-self: center;
+      background: var(--chip-white);
+      border-radius: var(--btn-radius);
+      padding: 9px var(--space-4);
+      font-size: var(--t-label);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tracking-label);
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Right column: tracker + host card */
+    .side-stack { display: flex; flex-direction: column; gap: var(--space-8); margin-top: 20px; }
+
+    /* The prize tracker: a flat lilac panel */
+    .bingo-tracker {
+      position: relative;
+      background: var(--ground-lilac);
+      border-radius: var(--panel-radius);
+      padding: 36px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      text-align: center;
+    }
+    /* The label pills: flat black, white caps, on each panel's top edge */
+    .tape {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      background: var(--pill-dark);
+      border-radius: var(--btn-radius);
+      padding: 9px 16px;
+      font-size: var(--t-label);
+      font-weight: var(--fw-semibold);
+      letter-spacing: var(--tracking-label);
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--text-inverse);
+    }
+    .tracker-intro { border-bottom: 1.5px solid var(--divider-on-light); padding: 4px 0 18px; display: flex; flex-direction: column; gap: 10px; }
+    .tracker-note { font-size: 16px; line-height: 1.5; color: var(--text-primary); font-weight: var(--fw-semibold); margin: 0; text-wrap: pretty; }
+    .tracker-how { font-size: 14px; line-height: 1.6; color: var(--text-secondary); margin: 0; }
+    .tracker-divider { border: none; border-top: 1.5px solid var(--divider-on-light); margin: 0; }
+    .tracker-fineprint { font-size: 13.5px; line-height: 1.55; color: var(--text-secondary); text-align: center; margin: -8px 0 0; }
+    #trackerItems { display: flex; flex-direction: column; gap: var(--space-4); }
+    .tracker-item { display: flex; gap: var(--space-3); align-items: flex-start; text-align: left; }
+    .tracker-check { width: 26px; height: 26px; flex-shrink: 0; border-radius: var(--radius-circle); display: grid; place-items: center; background: var(--chip-white); }
+    .tracker-item.done .tracker-check { background: var(--icon); }
+    .tracker-check svg { width: 14px; height: 14px; stroke: var(--text-inverse); stroke-width: 3; fill: none; display: none; }
+    .tracker-item.done .tracker-check svg { display: block; }
+    .tracker-label { font-weight: var(--fw-semibold); font-size: 15.5px; color: var(--text-primary); line-height: 1.3; padding-top: 3px; }
+    .tracker-sub { font-size: 14px; line-height: 1.5; color: var(--text-secondary); margin-top: 2px; }
+
+    /* THE PILL: black, white caps */
+    .pill-btn {
+      border: 0;
+      border-radius: var(--btn-radius);
+      min-height: 46px;
+      padding: 12px 16px;
+      font-family: var(--font-body);
+      font-size: 12.5px;
+      font-weight: var(--fw-semibold);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: center;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--text-inverse);
+      background: var(--pill-dark);
+      transition: transform .18s ease, background .18s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); background: var(--pill-dark-hover); }
+    .pill-btn:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+    .pill-btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
+    .tracker-claim { margin-top: 2px; justify-content: center; }
+    .tracker-claim-wrap { display: flex; flex-direction: column; gap: 18px; }
+    .tracker-claim-wrap.hidden { display: none; }
+
+    /* The host card: a flat pink panel */
+    .host-card {
+      position: relative;
+      background: var(--ground-pink);
+      border-radius: var(--panel-radius);
+      padding: 40px 24px 26px;
+      text-align: center;
+    }
+    .host-card.hidden { display: none; }
+    .host-title {
+      font-family: var(--font-display);
+      font-weight: var(--fw-regular);
+      font-size: clamp(28px, 2.8vw, 34px);
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+      color: var(--text-primary);
+      margin: 0 0 var(--space-4);
+    }
+    .host-desc { font-size: 14.5px; line-height: 1.6; color: var(--text-primary); margin: 0 0 22px; }
+    .host-link { width: 100%; }
+    /* ===== END SECTION: BINGO ZONE ===== */
+
+    /* ===== SECTION: FOOTER STYLES ===== */
+    footer { text-align: center; padding: clamp(42px, 6vw, 70px) 0 20px; }
+    .footer-mark {
+      font-family: var(--font-display);
+      font-weight: var(--fw-regular);
+      font-size: clamp(28px, 4.4vw, 46px);
+      line-height: var(--leading-display);
+      letter-spacing: var(--tracking-display);
+    }
+    .footer-eyebrow { font-size: 11px; font-weight: var(--fw-semibold); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--text-secondary); margin: var(--space-4) 0 6px; }
+    footer p { color: var(--text-muted); font-size: 15px; margin-top: var(--space-3); }
+    /* ===== END SECTION: FOOTER STYLES ===== */
+
+    @keyframes bingo-confetti-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+
+    /* The two-column squeeze band: side stack still present, squares at
+       their narrowest (~80px). Text steps down so squares stay square. */
+    @media (max-width: 1020px) and (min-width: 921px) {
+      .bingo-square { font-size: 11.5px; }
+      .bingo-square.free { font-size: 10.5px; }
+    }
+    @media (max-width: 920px) {
+      .bingo-zone { grid-template-columns: minmax(0, 1fr); gap: var(--space-10); }
+      .side-stack { max-width: 520px; width: 100%; margin: 0 auto; }
+    }
+    @media (max-width: 640px) {
+      body { padding: var(--space-4); }
+      .bingo-card { padding: var(--space-8) var(--space-3) var(--space-5); }
+      .bingo-grid { gap: 5px; }
+      .bingo-square { font-size: 9.5px; padding: 4px 3px; border-radius: 8px; }
+      .bingo-square.free { font-size: 9px; letter-spacing: .06em; }
+      .bingo-square:hover { transform: none; box-shadow: none; }
+    }
+    @media (max-width: 420px) {
+      .bingo-square { font-size: 8.5px; }
+      .bingo-square.free { font-size: 8px; }
+    }
+    @media (max-width: 360px) {
+      .bingo-grid { gap: 4px; }
+      .bingo-square { font-size: 8px; line-height: 1.15; padding: 3px 2px; border-radius: 7px; }
+    }
+
+    /* Designed-by credit, tokenized so it reskins with the template */
+    p.designed-by { font-size: 12.5px; font-weight: var(--fw-regular); line-height: 1.5; letter-spacing: normal; text-transform: none; color: var(--text-muted); margin: 26px 0 0; padding: 0; text-align: center; }
+    p.designed-by::before { content: ""; display: block; width: 44px; margin: 0 auto 14px; border-top: 2px solid var(--divider-on-light); }
+    p.designed-by a { font: inherit; color: var(--text-primary); text-decoration: none; background: none; padding: 0; margin: 0; border: 0; border-radius: 0; box-shadow: none; display: inline; }
+    p.designed-by a:hover { text-decoration: underline; background: none; }
+
+    /* ════════════════════════════════════════════════════════
+       BRAND: WRITERS CLUBHOUSE (reskin 2026-12-01)
+       Samme udtryk som vision boardet: creme, blæk og koral,
+       Bebas Neue + Instrument Serif kursiv + DM Sans.
+       Skarp og flad. Eneste effekter: lyskæden og det mørke
+       værtskort (som adgangskortet på vision boardet).
+    ════════════════════════════════════════════════════════ */
+    .bingo-card { position: relative; padding-top: clamp(50px, 7.5vw, 78px); }
+    .bingo-title {
+      font-size: min(clamp(40px, 7vw, 86px), calc(100cqi / 8.4));
+      line-height: .92;
+      letter-spacing: .01em;
+    }
+    .bingo-card .bingo-title em {
+      display: block;
+      font-family: var(--font-accent);
+      font-style: italic;
+      text-transform: none;
+      letter-spacing: -.01em;
+      font-size: .74em;
+      line-height: 1.05;
+      color: var(--color-brand-primary);
+      text-decoration: none;
+    }
+    .bingo-intro { color: var(--text-secondary); }
+    .bingo-square.free { color: var(--color-ink); }
+    .bingo-square:hover { transform: scale(1.05); }
+
+    /* Lyskæden */
+    .bingo-lights { position: absolute; top: 0; left: 18px; width: calc(100% - 36px); height: auto; overflow: visible; }
+    .bingo-lights .wire { fill: none; stroke: var(--color-ink); stroke-width: 1.2; opacity: .55; }
+    .bingo-lights .cap { fill: var(--color-ink); }
+    .bingo-lights .glass { stroke: color-mix(in srgb, var(--color-ink) 18%, transparent); stroke-width: .8; }
+    .bingo-lights .bulb { animation: lys-blink 3.2s ease-in-out infinite; }
+    .bingo-lights .b1 { animation-delay: .8s; }
+    .bingo-lights .b2 { animation-delay: 1.6s; }
+    .bingo-lights .b3 { animation-delay: 2.4s; }
+    @keyframes lys-blink { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+    /* Værtskortet: mørkt som adgangskortet */
+    .host-card {
+      background: linear-gradient(135deg, #24211d, var(--color-ink) 60%, var(--color-ink-deep));
+      color: var(--color-surface);
+      box-shadow: 0 30px 50px -30px rgba(60, 40, 0, .6);
+    }
+    .host-card .tape { background: var(--color-brand-primary); color: var(--color-ink); }
+    .host-title { color: var(--color-surface); font-size: clamp(38px, 3.6vw, 46px); letter-spacing: .01em; }
+    .host-title em, .footer-mark em {
+      font-family: var(--font-accent);
+      font-style: italic;
+      color: var(--color-brand-primary);
+      letter-spacing: -.01em;
+    }
+    .host-desc { color: color-mix(in srgb, var(--color-surface) 82%, transparent); }
+    .host-link { background: var(--color-surface); color: var(--color-ink); }
+    .host-link:hover { background: var(--color-brand-primary); color: var(--color-ink); }
+
+    .footer-mark { font-size: clamp(34px, 5vw, 52px); letter-spacing: .01em; }
+    .footer-mark em { white-space: nowrap; }
+    .footer-eyebrow { color: var(--color-brand-primary); }
+
+    @media (max-width: 640px) {
+      .bingo-card { padding-top: 50px; }
+      .bingo-lights { left: 10px; width: calc(100% - 20px); }
+    }
+
+    /* Creme med koral pynt (v2): papirsedler, tape og stjerner */
+    .bingo-card, .bingo-tracker {
+      border: 1px solid rgba(23, 21, 18, .16);
+      box-shadow: 0 30px 50px -36px rgba(60, 40, 0, .45);
+    }
+    .bingo-square:not(.marked):not(.free) { box-shadow: 0 8px 14px -10px rgba(60, 40, 0, .45), 0 0 0 1px rgba(23, 21, 18, .06); }
+    .bingo-progress, .tracker-check { box-shadow: 0 0 0 1px rgba(23, 21, 18, .14); }
+    .tracker-item.done .tracker-check { box-shadow: none; }
+    .tape-strip {
+      position: absolute; top: -10px; width: 86px; height: 24px;
+      background: rgba(255, 96, 64, .28); pointer-events: none; z-index: 2;
+    }
+    .tape-l { left: -18px; transform: rotate(-38deg); top: 4px; }
+    .tape-r { right: -18px; transform: rotate(38deg); top: 4px; }
+    .spark { position: absolute; color: var(--color-brand-primary); line-height: 1; pointer-events: none; }
+    .spark.s1 { left: 13%; top: clamp(96px, 13vw, 150px); font-size: 26px; }
+    .spark.s2 { left: 19%; top: clamp(126px, 17vw, 190px); font-size: 14px; }
+    .spark.s3 { right: 6%; top: clamp(120px, 16vw, 190px); font-size: 22px; }
+    .spark.s4 { right: 10%; top: clamp(90px, 11vw, 130px); font-size: 12px; }
+    @media (max-width: 640px) {
+      .tape-strip { width: 64px; height: 18px; }
+      .tape-l { left: -14px; } .tape-r { right: -14px; }
+      .spark.s1 { left: 7%; top: 92px; font-size: 18px; }
+      .spark.s2 { left: 13%; top: 118px; font-size: 11px; }
+      .spark.s3 { right: 9%; top: 122px; font-size: 15px; }
+      .spark.s4 { right: 6%; top: 84px; font-size: 10px; }
+    }
+    /* Lange danske ord: orddeling i felterne */
+    /* Kun deling ved de bløde bindestreger (\\u00AD) i SETTINGS, aldrig automatisk */
+    .bingo-square span { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; text-wrap: balance; }
+    .bingo-square.free span { hyphens: none; overflow-wrap: normal; }
+    .bingo-square.free { font-size: 11px; letter-spacing: .06em; }
+    @media (max-width: 1020px) and (min-width: 921px) { .bingo-square.free { font-size: 9px; letter-spacing: .03em; } }
+    @media (max-width: 640px) { .bingo-square.free { font-size: 7.5px; letter-spacing: .02em; } }
+    @media (max-width: 360px) { .bingo-square.free { font-size: 6.5px; letter-spacing: 0; } }
+    .tracker-fineprint:empty { display: none; }
+    /* ===== END BRAND ===== */
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bingo-zone">
+      <!-- ===== SECTION: BINGO CARD (the game board) ===== -->
+      <div class="bingo-card">
+        <!-- ===== SECTION: LYSKÆDE (pynt, aria-hidden) ===== -->
+        <svg class="bingo-lights" viewBox="0 0 600 46" aria-hidden="true" focusable="false">
+          <path class="wire" d="M0 4 Q75 34 150 4 Q225 34 300 4 Q375 34 450 4 Q525 34 600 4" />
+          <g class="bulb b0" transform="translate(30.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#ff6040" class="glass"/></g>
+          <g class="bulb b1" transform="translate(75.0 19.0)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#f0b5a6" class="glass"/></g>
+          <g class="bulb b2" transform="translate(120.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#c8432a" class="glass"/></g>
+          <g class="bulb b3" transform="translate(180.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#ff6040" class="glass"/></g>
+          <g class="bulb b0" transform="translate(225.0 19.0)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#f0b5a6" class="glass"/></g>
+          <g class="bulb b1" transform="translate(270.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#c8432a" class="glass"/></g>
+          <g class="bulb b2" transform="translate(330.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#ff6040" class="glass"/></g>
+          <g class="bulb b3" transform="translate(375.0 19.0)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#f0b5a6" class="glass"/></g>
+          <g class="bulb b0" transform="translate(420.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#c8432a" class="glass"/></g>
+          <g class="bulb b1" transform="translate(480.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#ff6040" class="glass"/></g>
+          <g class="bulb b2" transform="translate(525.0 19.0)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#f0b5a6" class="glass"/></g>
+          <g class="bulb b3" transform="translate(570.0 13.6)"><rect x="-2.2" y="-1" width="4.4" height="4" rx="1" class="cap"/><ellipse cx="0" cy="9" rx="4.2" ry="6.2" fill="#c8432a" class="glass"/></g>
+        </svg>
+        <span class="tape-strip tape-l" aria-hidden="true"></span>
+        <span class="tape-strip tape-r" aria-hidden="true"></span>
+        <span class="spark s1" aria-hidden="true">✦</span>
+        <span class="spark s2" aria-hidden="true">✦</span>
+        <span class="spark s3" aria-hidden="true">✦</span>
+        <span class="spark s4" aria-hidden="true">✦</span>
+        <!-- ===== END SECTION: LYSKÆDE ===== -->
+        <div class="bingo-title" id="cardTitle"></div>
+        <p class="bingo-intro" id="cardIntro"></p>
+        <div class="bingo-grid" id="bingoGrid"></div>
+        <div class="bingo-progress" id="bingoProgress" aria-live="polite">0/25 felter markeret</div>
+      </div>
+      <!-- ===== END SECTION: BINGO CARD ===== -->
+
+      <div class="side-stack">
+        <!-- ===== SECTION: PRIZE TRACKER ===== -->
+        <aside class="bingo-tracker">
+          <div class="tape" id="trackerTape"></div>
+          <div class="tracker-intro">
+            <p class="tracker-note" id="trackerNote"></p>
+            <p class="tracker-how" id="trackerHow"></p>
+          </div>
+          <div id="trackerItems"></div>
+          <div class="tracker-claim-wrap hidden" id="claimWrap">
+            <hr class="tracker-divider" />
+            <!-- AI note: this href is a stub on purpose — the script
+                 fills it from SETTINGS.claimLink on load. -->
+            <a class="pill-btn pop tracker-claim" id="claimBtn" href="#" target="_blank" rel="noreferrer">
+              Få din præmie
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+            <p class="tracker-fineprint" id="claimFineprint"></p>
+          </div>
+        </aside>
+        <!-- ===== END SECTION: PRIZE TRACKER ===== -->
+
+        <!-- ===== SECTION: HOST CARD (hidden via showHostCard: false) ===== -->
+        <aside class="host-card" id="hostCard">
+          <div class="tape" id="hostTape"></div>
+          <div class="host-title" id="hostTitle"></div>
+          <p class="host-desc" id="hostDesc"></p>
+          <!-- AI note: this href is a stub on purpose — the script
+               fills it from SETTINGS.hostLink on load. -->
+          <a class="pill-btn solid host-link" id="hostLink" href="#" target="_blank" rel="noreferrer">
+            <span id="hostLinkLabel"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+        </aside>
+        <!-- ===== END SECTION: HOST CARD ===== -->
+      </div>
+    </div>
+
+    <!-- ===== SECTION: FOOTER (event mark + maker's mark) ===== -->
+    <footer>
+      <div class="footer-mark" id="footerMark"></div>
+      <p class="footer-eyebrow" id="footerEyebrow"></p>
+
+      <!-- ── Designed-by credit ──
+           A small thank-you to the designers. You're welcome to
+           keep it (it makes you look connected 💜) or remove this
+           block if you'd rather not include it. -->
+      <p class="designed-by">Bingopladen er skabt af Pernille Redder</p>
+    </footer>
+    <!-- ===== END SECTION: FOOTER ===== -->
+  </div>
+
+  <script>
+  (() => { try { // kører for sig selv, så navnene ikke støder sammen med værtssidens scripts
+    // ════════════════════════════════════════════════════════════
+    // SETTINGS — everything you'd want to change lives right here
+    // ─────────────────────────────────────────────────────────────
+    const SETTINGS = {
+
+      // ── The card itself ──
+      // Line 1 of the title, then the second line. Keep both
+      // short — they stack (two Dela lines, the second just as bold).
+      titleLine1: 'Julekalender-bingo',
+      titleAccent: 'Writers Clubhouse',
+
+      // The how-to-play line under the title.
+      intro: 'Her får du 24 små udfordringer. Klik dem af efterhånden som du udfører dem. Tempoet bestemmer du selv. Fyld en række, en kolonne eller en diagonal række for at få bingo. Dine markeringer gemmes automatisk.',
+
+      // Label on the center square. 'FREE' is classic — or make it
+      // an on-theme freebie like 'You showed up'.
+      freeSquareLabel: 'Kalendergave',
+
+      // ── The 24 squares ──
+      // The FREE square is added to the center automatically, so
+      // list exactly 24. Keep each one short (2–6 words) and
+      // genuinely claimable — small wins beat big asks.
+      squares: [
+        'Skrev med nisse\u00ADhue på',
+        'Drak gløgg mens du skrev',
+        'Spiste jule\u00ADsmå\u00ADkager mens du skrev',
+        'Sang med på din yndlings\u00ADjule\u00ADsang',
+        'Hørte jule\u00ADmusik i en pomodoro\u00ADpause',
+        'Fortalte om din bog til en jule\u00ADfrokost',
+        'Skrev med levende lys tændt',
+        'Overvejede din hoved\u00ADkarakters jule\u00ADtradition',
+        'Overvejede din hoved\u00ADkarakters værste jule\u00ADminde',
+        'Skrev med en (jule)sweater på',
+        'Fik en god idé',
+        'Skrev under dynen',
+        'Skrev en bog på din ønske\u00ADseddel',
+        'Gav en bog i jule\u00ADgave',
+        'Skrev med en klementin inden for række\u00ADvidde',
+        'Sendte en jule\u00ADhilsen til en anden forfatter',
+        'Læste et kapitel højt for én, du holder af',
+        'Lod en karakter få en uventet pakke',
+        'Heppede på et medlem i Writers Clubhouse',
+        'Var med til fælles\u00ADskrivning i december',
+        'Satte dit første skrive\u00ADmål for 2027',
+        'Skrev i nattøj',
+        'Fulgte en forfatter på Instagram',
+        'Åbnede dit manus',
+      ],
+
+      // ── Prizes & milestones ──
+      // 'lines' milestones unlock at N completed bingos.
+      // 'full' unlocks when all 25 squares are marked.
+      trackerTape: 'Når du får bingo',
+      trackerNote: 'Udfyld en række, kolonne eller diagonal og vind en præmie. Hovedpræmien får du, når du har hele pladen fuld.',
+      trackerHow: 'Tag et billede eller screenshot af din plade og del den for at få din præmie',
+      milestones: [
+        { label: 'Bingo',      threshold: 1, type: 'lines', locked: 'En række, kolonne eller diagonal' },
+        { label: 'Fuld plade', threshold: 0, type: 'full',  locked: 'Alle 24 felter er krydset af → Hovedpræmien!' },
+      ],
+      milestoneDone: '', // tom = trinets egen tekst bliver stående, når det er nået
+
+      // Where the claim button sends winners — your community post,
+      // a form, an email link, wherever prizes get claimed.
+      claimLink: 'https://tally.so/r/gbMdVK',
+      claimLabel: 'Få din præmie',
+      claimLabelRepeat: 'Få din præmie',
+      claimLabelFullCard: 'Få din præmie',
+      claimFineprint: '',
+
+      // ── Host card (the "brought to you by" panel) ──
+      // Set showHostCard to false to hide the whole panel.
+      showHostCard: true,
+      hostTape: 'Eksklusivt for',
+      hostTitleLine1: 'Writers',           // first word of the name
+      hostTitleAccent: 'Clubhouse',         // second word of the name
+      hostDesc: 'Du har hele december 2026 til at udfylde din bingoplade. Og tro os: Hovedpræmien vil du gerne vinde!',
+      hostLink: 'https://www.pernilleredder.dk/products/writers-clubhouse',
+      hostLinkLabel: 'Kig ind i klubhuset',
+
+      // ── Footer ──
+      footerMarkLine1: 'Julekalender-bingo',     // first word
+      footerMarkAccent: 'i Writers Clubhouse',        // second word
+      footerEyebrow: 'En del af Writers Club',
+
+      // ── Under the hood ──
+      // A unique key so marks from different bingo cards on the
+      // same device don't overwrite each other. Change it any time
+      // you want everyone to start fresh.
+      storageKey: 'writers-clubhouse-julebingo-2026',
+
+      // Confetti colors for new bingos. Leave as null to auto-match
+      // the theme tokens (reskins carry over automatically), or set
+      // your own: ['#ff0000', '#00ff00', ...]
+      confettiColors: null,
+    };
+    // ═══════════════ end of SETTINGS — the rest just works ═══════
+
+    // ── Fill in all the copy from SETTINGS ──
+    function setText(id, value) { document.getElementById(id).textContent = value; }
+    function setHTML(id, value) { document.getElementById(id).innerHTML = value; }
+
+    try { document.title = SETTINGS.titleLine1 + ' ' + SETTINGS.titleAccent; } catch (e) {}
+    setHTML('cardTitle', SETTINGS.titleLine1 + '<br /><em>' + SETTINGS.titleAccent + '</em>');
+    setText('cardIntro', SETTINGS.intro);
+    setText('trackerTape', SETTINGS.trackerTape);
+    setHTML('trackerNote', SETTINGS.trackerNote);
+    setText('trackerHow', SETTINGS.trackerHow);
+    setText('claimFineprint', SETTINGS.claimFineprint);
+    setHTML('footerMark', SETTINGS.footerMarkLine1 + ' <em>' + SETTINGS.footerMarkAccent + '</em>');
+    setText('footerEyebrow', SETTINGS.footerEyebrow);
+
+    if (SETTINGS.showHostCard) {
+      setText('hostTape', SETTINGS.hostTape);
+      setHTML('hostTitle', SETTINGS.hostTitleLine1 + ' <em>' + SETTINGS.hostTitleAccent + '</em>');
+      setText('hostDesc', SETTINGS.hostDesc);
+      setText('hostLinkLabel', SETTINGS.hostLinkLabel);
+      document.getElementById('hostLink').href = SETTINGS.hostLink;
+    } else {
+      document.getElementById('hostCard').classList.add('hidden');
+    }
+
+    // ── Board setup: 24 squares + FREE injected at center ──
+    const padded = [...SETTINGS.squares, ...Array(24).fill('…')].slice(0, 24);
+    const FREE_INDEX = 12;
+    const squares = [...padded.slice(0, 12), SETTINGS.freeSquareLabel, ...padded.slice(12, 24)];
+
+    // Winning lines: 5 rows, 5 cols, 2 diagonals.
+    const BINGO_LINES = (() => {
+      const lines = [];
+      for (let r = 0; r < 5; r++) lines.push([0, 1, 2, 3, 4].map((c) => r * 5 + c));
+      for (let c = 0; c < 5; c++) lines.push([0, 1, 2, 3, 4].map((r) => r * 5 + c));
+      lines.push([0, 6, 12, 18, 24]);
+      lines.push([4, 8, 12, 16, 20]);
+      return lines;
+    })();
+
+    // Load saved marks (graceful if storage is blocked).
+    let marks = {};
+    try {
+      const saved = localStorage.getItem(SETTINGS.storageKey);
+      if (saved) marks = JSON.parse(saved) || {};
+    } catch (e) { marks = {}; }
+
+    function save() {
+      try { localStorage.setItem(SETTINGS.storageKey, JSON.stringify(marks)); } catch (e) {}
+    }
+
+    const isMarked = (i) => i === FREE_INDEX || Boolean(marks[i]);
+
+    let prevBingoCount = null;
+
+    // Dependency-free confetti pop. It reads the live state tokens,
+    // so a reskin recolors the confetti automatically. The gray
+    // hexes below are marked demo data — a last-resort fallback if
+    // token reads fail; they never render in a themed page.
+    function fireConfetti() {
+      const cs = getComputedStyle(document.body);
+      const themed = ['--state-bingo', '--state-free', '--state-marked', '--state-bingo-edge', '--state-marked-edge']
+        .map((v) => cs.getPropertyValue(v).trim()).filter(Boolean);
+      const colors = SETTINGS.confettiColors || (themed.length === 5 ? themed : ['#999', '#bbb', '#ddd', '#aaa', '#ccc']);
+      const container = document.createElement('div');
+      container.setAttribute('aria-hidden', 'true');
+      container.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;';
+      document.body.appendChild(container);
+      for (let i = 0; i < 70; i++) {
+        const piece = document.createElement('div');
+        const size = 6 + Math.random() * 8;
+        piece.style.cssText = [
+          'position:absolute', 'top:-20px',
+          'left:' + (Math.random() * 100) + '%',
+          'width:' + size + 'px', 'height:' + (size * 0.6) + 'px',
+          'background:' + colors[i % colors.length],
+          'border-radius:2px',
+          'transform:rotate(' + (Math.random() * 360) + 'deg)',
+          'animation:bingo-confetti-fall ' + (1.8 + Math.random() * 1.4) + 's ease-in ' + (Math.random() * 0.4) + 's forwards',
+        ].join(';');
+        container.appendChild(piece);
+      }
+      setTimeout(() => container.remove(), 3800);
+    }
+
+    const grid = document.getElementById('bingoGrid');
+    const progressEl = document.getElementById('bingoProgress');
+    const trackerItemsEl = document.getElementById('trackerItems');
+    const claimWrap = document.getElementById('claimWrap');
+    const claimBtn = document.getElementById('claimBtn');
+
+    function buildGrid() {
+      grid.innerHTML = '';
+      squares.forEach((square, index) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bingo-square';
+        btn.dataset.index = index;
+        const span = document.createElement('span');
+        span.textContent = square;
+        btn.appendChild(span);
+        grid.appendChild(btn);
+      });
+    }
+
+    // Event delegation — one listener on the grid, not one per square.
+    grid.addEventListener('click', (event) => {
+      const btn = event.target.closest('.bingo-square');
+      if (!btn) return;
+      const index = Number(btn.dataset.index);
+      if (index === FREE_INDEX) return;
+      marks[index] = !marks[index];
+      save();
+      render();
+    });
+
+    function render() {
+      const completedLines = BINGO_LINES.filter((line) => line.every(isMarked));
+      const bingoLineSquares = new Set(completedLines.flat());
+      const markedCount = squares.filter((_, i) => isMarked(i)).length;
+      const fullCard = markedCount === squares.length;
+
+      // Squares
+      Array.from(grid.children).forEach((btn, index) => {
+        const isFree = index === FREE_INDEX;
+        const marked = isFree || marks[index];
+        const inBingo = bingoLineSquares.has(index);
+        btn.className = 'bingo-square'
+          + (isFree ? ' free' : '')
+          + (marked && !isFree ? ' marked' : '')
+          + (inBingo && !isFree ? ' bingoed' : '');
+        if (isFree) { btn.setAttribute('aria-disabled', 'true'); }
+        else { btn.setAttribute('aria-pressed', marked ? 'true' : 'false'); }
+      });
+
+      // Progress pill
+      progressEl.textContent = markedCount + '/' + squares.length + ' felter markeret';
+
+      // Tracker milestones
+      trackerItemsEl.innerHTML = '';
+      SETTINGS.milestones.forEach((m) => {
+        const done = m.type === 'full' ? fullCard : completedLines.length >= m.threshold;
+        const item = document.createElement('div');
+        item.className = 'tracker-item' + (done ? ' done' : '');
+        item.innerHTML =
+          '<div class="tracker-check"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>'
+          + '<div><div class="tracker-label">' + m.label + '</div>'
+          + '<div class="tracker-sub">' + (done && SETTINGS.milestoneDone ? SETTINGS.milestoneDone : m.locked) + '</div></div>';
+        trackerItemsEl.appendChild(item);
+      });
+
+      // Claim CTA
+      if (completedLines.length > 0) {
+        claimWrap.classList.remove('hidden');
+        const label = fullCard
+          ? SETTINGS.claimLabelFullCard
+          : completedLines.length >= 2
+            ? SETTINGS.claimLabelRepeat
+            : SETTINGS.claimLabel;
+        claimBtn.childNodes[0].nodeValue = label + ' ';
+        claimBtn.href = SETTINGS.claimLink;
+      } else {
+        claimWrap.classList.add('hidden');
+      }
+
+      // Confetti on a NEW bingo (not on first paint)
+      if (prevBingoCount !== null && completedLines.length > prevBingoCount) {
+        fireConfetti();
+      }
+      prevBingoCount = completedLines.length;
+    }
+
+    buildGrid();
+    render();
+  } catch (err) {}
+  })();
+  </script>
+</body>
+</html>

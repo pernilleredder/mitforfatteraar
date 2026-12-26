@@ -13,9 +13,9 @@ const Q=['Første kvartal','Andet kvartal','Tredje kvartal','Fjerde kvartal'];
 
 const STEPS=[
  {h:'Hvis vision board er det?',p:'Skriv dit navn, så står det på boardet, som en indskrift i en bog.',f:[{k:'name',l:'Dit navn',one:1}]},
- {h:'Hvad er det vigtigste, du vil nå med din skrivning i 2027?',p:'Skriv det, som om det allerede er sket. Fx: Mit manus ligger hos forlaget.',f:[{k:'goals.0',l:'Skrivemål nummer ét'}]},
- {h:'Og det næstvigtigste?',p:'Igen i nutid. Det føles mere virkeligt, når det står, som om det er sket.',f:[{k:'goals.1',l:'Skrivemål nummer to'}]},
- {h:'Ét mål mere. Det må gerne være lidt vildt.',p:'Det, du næsten ikke tør sige højt. Det er her, det skal stå.',f:[{k:'goals.2',l:'Skrivemål nummer tre'}]},
+ {h:'Hvad er det vigtigste, du vil nå med din skrivning i 2027?',p:'Skriv det, som om det allerede er sket. Fx: Mit manus ligger hos forlaget.',f:[{k:'goals.0',l:'Mål nummer ét'}]},
+ {h:'Og det næstvigtigste?',p:'Igen i nutid. Det føles mere virkeligt, når det står, som om det er sket.',f:[{k:'goals.1',l:'Mål nummer to'}]},
+ {h:'Ét mål mere. Det må gerne være lidt vildt.',p:'Det, du næsten ikke tør sige højt. Det er her, det skal stå.',f:[{k:'goals.2',l:'Mål nummer tre'}]},
  {h:'Del året op i fire bidder.',p:'Hvad skal være i hus i hvert kvartal, for at du når dine mål?',f:Q.map((q,i)=>({k:'miles.'+i,l:q}))},
  {h:'Hvor synlig vil du være i 2027?',p:'Sæt tal, der får dig til at smile lidt nervøst.',f:[{k:'followers',l:'Følgere ved årets udgang',one:1,num:1},{k:'posts',l:'Opslag i løbet af året',one:1,num:1}]},
  {h:'Hvad får du, når du er i mål?',p:'Præmien er vigtig. Vælg noget, du virkelig har lyst til. Har du et billede af den, kan du lægge det ind.',f:[{k:'prize',l:'Min præmie'}],photo:1},
@@ -29,7 +29,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const boardHTML=(d,forFile)=>{
  const g=(v,ph)=>v?`<span>${esc(v)}</span>`:(forFile?'<span></span>':`<span class="ghost">${ph}</span>`);
  const goals=d.goals.map((v,i)=>(!v&&forFile)?'':`<div class="b-goal"><i>✦</i>${g(v,['Dit vigtigste mål','Dit næste mål','Dit vilde mål'][i])}</div>`).join('');
- const notes=d.miles.map((v,i)=>(!v&&forFile)?'':`<div class="b-note"><b>${Q[i]}</b><p class="${v?'':'ghost'}">${v?esc(v):'Det skal være i hus'}</p></div>`).join('');
+ const notes=d.miles.map((v,i)=>(!v&&forFile)?'':`<div class="b-note"><b>${Q[i]}</b><p class="${v?'':'ghost'}">${v?esc(v):''}</p></div>`).join('');
  const num=(v,ph)=>v?esc(v):`<span class="ghost">${ph}</span>`;
  const hasPrize=d.prize||d.photo;
  const prize=hasPrize||!forFile?`<div class="b-prize ${d.photo?'':'nophoto'}"><div class="b-tape"></div>${d.photo?`<div class="img" style="background-image:url('${d.photo}')"></div>`:''}<div class="cap">${d.photo?'':'<span class="pk">Min præmie</span>'}${d.prize?(d.photo?'Min præmie: ':'')+esc(d.prize):'<span class="ghost">Din præmie</span>'}</div></div>`:'';
@@ -40,7 +40,7 @@ const boardHTML=(d,forFile)=>{
  <span class="b-spark" style="left:376px;top:214px">✦</span><span class="b-spark" style="left:402px;top:252px;font-size:15px">✦</span>
  ${(d.name||!forFile)?`<div class="b-name"><small>Tilhører</small>${d.name?esc(d.name):'<span class="ghost">Dit navn</span>'}</div>`:''}
  ${prize}
- ${goals?`<div class="b-goals"><div class="b-label">Tre skrivemål</div>${goals}</div>`:''}
+ ${goals?`<div class="b-goals"><div class="b-label">Mål som forfatter</div>${goals}</div>`:''}
  ${some}
  ${notes?`<div class="b-label b-milelabel">Milepæle</div><div class="b-miles">${notes}</div>`:''}
  <div class="b-logo"><img src="${LOGO}" alt="Writers Clubhouse"></div>
@@ -132,7 +132,7 @@ async function makePDF(){
  try{
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0';host.innerHTML=boardHTML(S,true);document.body.appendChild(host);
+  const host=document.createElement('div');host.id='vb';host.style.cssText='position:fixed;left:-10000px;top:0;width:auto;min-height:0;background:none';host.innerHTML=boardHTML(S,true);document.body.appendChild(host);
   if(document.fonts)await document.fonts.ready;fit(host);
   const c=await html2canvas(host.querySelector('.board'),{scale:2.2,backgroundColor:'#fdfaf0',useCORS:true,logging:false});
   host.remove();
@@ -177,7 +177,7 @@ function drawFrame(ctx,t,plan,imgs){
   if(S.name){ctx.save();const c=ease((lt-1.5)/0.6);ctx.globalAlpha*=c;ctx.translate(110,1100);ctx.rotate(-0.06);ctx.fillStyle=soft;ctx.font='600 28px "DM Sans"';ctx.letterSpacing='8px';ctx.fillText('TILHØRER',0,0);ctx.letterSpacing='0px';ctx.fillStyle=ink;const f=fitText(ctx,S.name,z=>`700 ${z}px Caveat`,96,48,820,1);ctx.font=`700 ${f.s}px Caveat`;ctx.fillText(f.lines[0]||'',0,f.s);ctx.restore()}
  }
  if(s.k==='goals'){
-  eyebrow('Tre skrivemål',300,ease(lt/0.4));
+  eyebrow('Mål som forfatter',300,ease(lt/0.4));
   let y=400;s.goals.forEach((g,i)=>{const a=ease((lt-0.5-i*1.3)/0.6);if(a<=0){return}
    const f=fitText(ctx,g.toUpperCase(),z=>`400 ${z}px "Bebas Neue"`,104,56,820,2);const lh=f.s*0.98;const hgt=f.lines.length*lh;
    ctx.save();ctx.globalAlpha*=a;ctx.strokeStyle='rgba(23,21,18,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(90,y);ctx.lineTo(990,y);ctx.stroke();

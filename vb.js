@@ -134,7 +134,8 @@ async function makePDF(){
   await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
   const host=document.createElement('div');host.id='vb';host.style.cssText='position:fixed;left:-10000px;top:0;width:auto;min-height:0;background:none';host.innerHTML=boardHTML(S,true);document.body.appendChild(host);
   if(document.fonts)await document.fonts.ready;fit(host);
-  const c=await html2canvas(host.querySelector('.board'),{scale:2.2,backgroundColor:'#fdfaf0',useCORS:true,logging:false});
+  const fix=document.createElement('style');fix.textContent='body>div>img[width="1"][height="1"]{display:inline!important;max-width:none!important;width:1px!important;height:1px!important;margin:0!important;float:none!important}';document.head.appendChild(fix);
+  let c;try{c=await html2canvas(host.querySelector('.board'),{scale:2.2,backgroundColor:'#fdfaf0',useCORS:true,logging:false})}finally{fix.remove()}
   host.remove();
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
   pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
